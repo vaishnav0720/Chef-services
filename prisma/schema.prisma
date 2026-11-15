@@ -1,0 +1,152 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Role-based access within a single User model
+enum Role {
+  UNASSIGNED
+  USER
+  CHEF
+  ADMIN
+}
+
+// Verification lifecycle for chefs
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+// Booking lifecycle
+enum BookingStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+// Availability status
+enum AvailabilityStatus {
+  AVAILABLE
+}
+
+// Credit transaction types
+enum CreditTransactionType {
+  CREDIT_PURCHASE
+  APPOINTMENT_DEDUCTION
+  BOOKING_DEDUCTION
+  ADMIN_ADJUSTMENT
+}
+
+// Payout status
+enum PayoutStatus {
+  PROCESSING
+  PROCESSED
+}
+
+model User {
+  id              String              @id @default(uuid())
+  clerkUserId     String              @unique
+  email           String?             @unique
+  name            String?
+  imageUrl        String?
+
+  // Role and chef profile fields
+  role             Role?
+  verificationStatus VerificationStatus? @default(PENDING)
+  specialty        String?
+  experience       Int?
+  credentialUrl    String?
+  description      String?
+  state            String?
+  city             String?
+
+  // Credits and related records
+  credits          Int                 @default(0)
+  transactions     CreditTransaction[]
+  payouts          Payout[]
+
+  // Relations to bookings and availability
+  bookingsAsPatient Booking[]         @relation("PatientBookings")
+  bookingsAsDoctor  Booking[]         @relation("DoctorBookings")
+  availability      Availability[]
+
+
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+model Booking {
+  id                String        @id @default(uuid())
+  patientId         String
+  doctorId          String
+
+  patient           User          @relation("PatientBookings", fields: [patientId], references: [id], onDelete: Cascade)
+  doctor            User          @relation("DoctorBookings", fields: [doctorId], references: [id], onDelete: Cascade)
+
+  startTime         DateTime
+  endTime           DateTime
+  patientDescription String?
+  status            BookingStatus @default(SCHEDULED)
+
+  // Video call
+  videoSessionId    String?
+  videoSessionToken String?
+
+  // Notes by chef
+  notes             String?
+
+  createdAt         DateTime      @default(now())
+}
+
+model Availability {
+  id         String             @id @default(uuid())
+  doctorId   String
+  doctor     User               @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  startTime  DateTime
+  endTime    DateTime
+  status     AvailabilityStatus @default(AVAILABLE)
+
+  createdAt  DateTime           @default(now())
+}
+
+model CreditTransaction {
+  id        String                @id @default(uuid())
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  amount    Int
+  type      CreditTransactionType
+  packageId String?
+
+  createdAt DateTime              @default(now())
+}
+
+model Payout {
+  id           String       @id @default(uuid())
+  doctorId     String
+  doctor       User         @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  amount       Int
+  credits      Int
+  platformFee  Int
+  netAmount    Int
+  paypalEmail  String
+
+  status       PayoutStatus @default(PROCESSING)
+  createdAt    DateTime     @default(now())
+  processedAt  DateTime?
+  processedBy  String?
+}
