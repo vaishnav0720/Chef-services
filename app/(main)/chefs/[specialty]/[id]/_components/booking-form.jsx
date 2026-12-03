@@ -38,11 +38,11 @@ export function AppointmentForm({ doctorId, slot, onBack, onComplete }) {
       <input type="hidden" name="startTime" value={slot?.startTime} />
       <input type="hidden" name="endTime" value={slot?.endTime} />
 
-      <Card className="border-emerald-900/20">
+      <Card className="border-orange-900/20">
         <CardContent className="pt-6 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-white">
-              <Calendar className="h-5 w-5 text-emerald-400" />
+            <div className="flex items-center gap-2 text-foreground">
+              <Calendar className="h-5 w-5 text-orange-400" />
               <div>
                 <div className="font-medium">Selected Slot</div>
                 <div className="text-muted-foreground text-sm">
@@ -53,17 +53,17 @@ export function AppointmentForm({ doctorId, slot, onBack, onComplete }) {
             <Button
               type="button"
               variant="outline"
-              className="border-emerald-900/40"
+              className="border-orange-900/40"
               onClick={() => onBack?.()}
             >
               <ArrowLeft className="mr-2 h-4 w-4" /> Back
             </Button>
           </div>
 
-          <Separator className="bg-emerald-900/20" />
+          <Separator className="bg-orange-900/20" />
 
           <div className="space-y-2">
-            <Label htmlFor="description" className="text-white">
+            <Label htmlFor="description" className="text-foreground">
               Describe your service request (optional)
             </Label>
             <Textarea
@@ -85,7 +85,7 @@ export function AppointmentForm({ doctorId, slot, onBack, onComplete }) {
           <div className="flex items-center justify-end gap-3">
             <Button
               type="submit"
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="bg-orange-600 hover:bg-orange-700"
               disabled={isPending}
             >
               {isPending ? "Booking..." : "Confirm Appointment"}

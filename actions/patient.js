@@ -4,7 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 /**
  * Get all bookings for the authenticated user
  */
-export async function getPatientAppointments() {
+export async function getUserBookings() {
   const { userId } = await auth();
 
   if (!userId) {
@@ -51,6 +51,3 @@ export async function getPatientAppointments() {
     return { error: "Failed to fetch bookings" };
   }
 }
-
-// New name aligned with booking and role terminology
-export const getUserBookings = getPatientAppointments;

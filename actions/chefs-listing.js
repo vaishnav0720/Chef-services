@@ -3,53 +3,46 @@
 import { db } from "@/lib/prisma";
 
 /**
- * Get doctors by specialty
+ * Get all verified chefs for the discovery pages
  */
-export async function getDoctorsBySpecialty(specialty) {
+export async function getVerifiedChefs() {
   try {
-    const requested = specialty.split("%20").join(" ");
-    const DISHES = [
-      "Butter Chicken",
-      "Biryani",
-      "Masala Dosa",
-      "Paneer Tikka",
-      "Chole Bhature",
-      "Rogan Josh",
-      "Palak Paneer",
-      "Vada Pav",
-      "Pani Puri",
-      "Idli Sambar",
-      "Tandoori Chicken",
-      "Dal Makhani",
-      "Aloo Paratha",
-      "Samosa",
-      "Gulab Jamun",
-      "Chicken Tikka",
-      "Pav Bhaji",
-      "Seekh Kebab",
-      "Pesarattu",
-      "Dhokla",
-    ];
-    const aliases = DISHES.includes(requested)
-      ? [requested, "Indian Dish", "Indian"]
-      : requested === "Indian Dish"
-      ? ["Indian Dish", "Indian"]
-      : [requested];
-
-    const doctors = await db.user.findMany({
+    const chefs = await db.user.findMany({
       where: {
         role: "CHEF",
         verificationStatus: "VERIFIED",
-        specialty: { in: aliases },
       },
       orderBy: {
         name: "asc",
       },
     });
 
-    return { doctors };
+    return { chefs };
   } catch (error) {
-    console.error("Failed to fetch doctors by specialty:", error);
-    return { error: "Failed to fetch doctors" };
+    console.error("Failed to fetch chefs:", error);
+    return { error: "Failed to fetch chefs" };
+  }
+}
+
+/**
+ * Get verified chefs located in a given Indian state
+ */
+export async function getChefsByState(state) {
+  try {
+    const chefs = await db.user.findMany({
+      where: {
+        role: "CHEF",
+        verificationStatus: "VERIFIED",
+        state,
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
+
+    return { chefs };
+  } catch (error) {
+    console.error("Failed to fetch chefs by state:", error);
+    return { error: "Failed to fetch chefs by state" };
   }
 }

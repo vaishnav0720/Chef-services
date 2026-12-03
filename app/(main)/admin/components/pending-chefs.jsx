@@ -23,7 +23,6 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { updateDoctorStatus } from "@/actions/admin";
 import useFetch from "@/hooks/use-fetch";
-import { useEffect } from "react";
 import { BarLoader } from "react-spinners";
 
 export function PendingDoctors({ doctors }) {
@@ -33,7 +32,6 @@ export function PendingDoctors({ doctors }) {
   // Custom hook for approve/reject server action
   const {
     loading,
-    data,
     fn: submitStatusUpdate,
   } = useFetch(updateDoctorStatus);
 
@@ -55,20 +53,17 @@ export function PendingDoctors({ doctors }) {
     formData.append("doctorId", doctorId);
     formData.append("status", status);
 
-    await submitStatusUpdate(formData);
-  };
-
-  useEffect(() => {
-    if (data && data?.success) {
+    const result = await submitStatusUpdate(formData);
+    if (result?.success) {
       handleCloseDialog();
     }
-  }, [data]);
+  };
 
   return (
     <div>
-      <Card className="bg-muted/20 border-emerald-900/20">
+      <Card className="bg-muted/20 border-orange-900/20">
         <CardHeader>
-          <CardTitle className="text-xl font-bold text-white">
+          <CardTitle className="text-xl font-bold text-foreground">
             Pending Chef Verifications
           </CardTitle>
           <CardDescription>
@@ -85,16 +80,16 @@ export function PendingDoctors({ doctors }) {
               {doctors.map((doctor) => (
                 <Card
                   key={doctor.id}
-                  className="bg-background border-emerald-900/20 hover:border-emerald-700/30 transition-all"
+                  className="bg-background border-orange-900/20 hover:border-orange-700/30 transition-all"
                 >
                   <CardContent className="p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
                         <div className="bg-muted/20 rounded-full p-2">
-                          <User className="h-5 w-5 text-emerald-400" />
+                          <User className="h-5 w-5 text-orange-400" />
                         </div>
                         <div>
-                          <h3 className="font-medium text-white">
+                          <h3 className="font-medium text-foreground">
                             {doctor.name}
                           </h3>
                           <p className="text-sm text-muted-foreground">
@@ -114,7 +109,7 @@ export function PendingDoctors({ doctors }) {
                           variant="outline"
                           size="sm"
                           onClick={() => handleViewDetails(doctor)}
-                          className="border-emerald-900/30 hover:bg-muted/80"
+                          className="border-orange-900/30 hover:bg-muted/80"
                         >
                           View Details
                         </Button>
@@ -133,7 +128,7 @@ export function PendingDoctors({ doctors }) {
         <Dialog open={!!selectedDoctor} onOpenChange={handleCloseDialog}>
           <DialogContent className="max-w-3xl">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-white">
+              <DialogTitle className="text-xl font-bold text-foreground">
                 Chef Verification Details
               </DialogTitle>
               <DialogDescription>
@@ -149,7 +144,7 @@ export function PendingDoctors({ doctors }) {
                   <h4 className="text-sm font-medium text-muted-foreground">
                     Full Name
                   </h4>
-                  <p className="text-base font-medium text-white">
+                  <p className="text-base font-medium text-foreground">
                     {selectedDoctor.name}
                   </p>
                 </div>
@@ -157,7 +152,7 @@ export function PendingDoctors({ doctors }) {
                   <h4 className="text-sm font-medium text-muted-foreground">
                     Email
                   </h4>
-                  <p className="text-base font-medium text-white">
+                  <p className="text-base font-medium text-foreground">
                     {selectedDoctor.email}
                   </p>
                 </div>
@@ -165,19 +160,19 @@ export function PendingDoctors({ doctors }) {
                   <h4 className="text-sm font-medium text-muted-foreground">
                     Application Date
                   </h4>
-                  <p className="text-base font-medium text-white">
+                  <p className="text-base font-medium text-foreground">
                     {format(new Date(selectedDoctor.createdAt), "PPP")}
                   </p>
                 </div>
               </div>
 
-              <Separator className="bg-emerald-900/20" />
+              <Separator className="bg-orange-900/20" />
 
               {/* Professional Details */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <Medal className="h-5 w-5 text-emerald-400" />
-                  <h3 className="text-white font-medium">
+                  <Medal className="h-5 w-5 text-orange-400" />
+                  <h3 className="text-foreground font-medium">
                     Professional Information
                   </h3>
                 </div>
@@ -187,14 +182,14 @@ export function PendingDoctors({ doctors }) {
                     <h4 className="text-sm font-medium text-muted-foreground">
                       Specialty
                     </h4>
-                    <p className="text-white">{displaySpecialty(selectedDoctor.specialty)}</p>
+                    <p className="text-foreground">{displaySpecialty(selectedDoctor.specialty)}</p>
                   </div>
 
                   <div className="space-y-1">
                     <h4 className="text-sm font-medium text-muted-foreground">
                       Years of Experience
                     </h4>
-                    <p className="text-white">
+                    <p className="text-foreground">
                       {selectedDoctor.experience} years
                     </p>
                   </div>
@@ -204,8 +199,8 @@ export function PendingDoctors({ doctors }) {
                       Credentials
                     </h4>
                     <div className="flex items-center gap-2">
-                      <FileText className="h-5 w-5 text-emerald-400" />
-                      <h3 className="text-white font-medium">Credentials</h3>
+                      <FileText className="h-5 w-5 text-orange-400" />
+                      <h3 className="text-foreground font-medium">Credentials</h3>
                     </div>
                     {selectedDoctor.credentialUrl ? (
                       <div className="text-muted-foreground">
@@ -213,7 +208,7 @@ export function PendingDoctors({ doctors }) {
                           href={selectedDoctor.credentialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-emerald-400 hover:text-emerald-300 flex items-center"
+                          className="text-orange-400 hover:text-orange-300 flex items-center"
                         >
                           View Credentials
                           <ExternalLink className="h-4 w-4 ml-1" />
@@ -226,13 +221,13 @@ export function PendingDoctors({ doctors }) {
                 </div>
               </div>
 
-              <Separator className="bg-emerald-900/20" />
+              <Separator className="bg-orange-900/20" />
 
               {/* Description */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-emerald-400" />
-                  <h3 className="text-white font-medium">
+                  <FileText className="h-5 w-5 text-orange-400" />
+                  <h3 className="text-foreground font-medium">
                     Service Description
                   </h3>
                 </div>
@@ -261,7 +256,7 @@ export function PendingDoctors({ doctors }) {
                   handleUpdateStatus(selectedDoctor.id, "VERIFIED")
                 }
                 disabled={loading}
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-orange-600 hover:bg-orange-700"
               >
                 <Check className="mr-2 h-4 w-4" />
                 Approve

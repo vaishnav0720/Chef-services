@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -19,12 +19,10 @@ import { toast } from "sonner";
 export function VerifiedDoctors({ doctors }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [targetDoctor, setTargetDoctor] = useState(null);
-  const [actionType, setActionType] = useState(null);
   const displaySpecialty = (spec) => (spec === "Indian" ? "Indian Dish" : spec);
 
   const {
     loading,
-    data,
     fn: submitStatusUpdate,
   } = useFetch(updateDoctorActiveStatus);
 
@@ -50,27 +48,22 @@ export function VerifiedDoctors({ doctors }) {
     formData.append("suspend", suspend ? "true" : "false");
 
     setTargetDoctor(doctor);
-    setActionType(suspend ? "SUSPEND" : "REINSTATE");
 
-    await submitStatusUpdate(formData);
-  };
-
-  useEffect(() => {
-    if (data?.success && targetDoctor && actionType) {
-      const actionVerb = actionType === "SUSPEND" ? "Suspended" : "Reinstated";
-      toast.success(`${actionVerb} ${targetDoctor.name} successfully!`);
+    const result = await submitStatusUpdate(formData);
+    if (result?.success) {
+      const actionVerb = suspend ? "Suspended" : "Reinstated";
+      toast.success(`${actionVerb} ${doctor.name} successfully!`);
       setTargetDoctor(null);
-      setActionType(null);
     }
-  }, [data]);
+  };
 
   return (
     <div>
-      <Card className="bg-muted/20 border-emerald-900/20">
+      <Card className="bg-muted/20 border-orange-900/20">
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <CardTitle className="text-xl font-bold text-white">
+              <CardTitle className="text-xl font-bold text-foreground">
                 Manage Chefs
               </CardTitle>
               <CardDescription>
@@ -81,7 +74,7 @@ export function VerifiedDoctors({ doctors }) {
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search chefs..."
-                className="pl-8 bg-background border-emerald-900/20"
+                className="pl-8 bg-background border-orange-900/20"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -103,16 +96,16 @@ export function VerifiedDoctors({ doctors }) {
                 return (
                   <Card
                     key={doctor.id}
-                    className="bg-background border-emerald-900/20 hover:border-emerald-700/30 transition-all"
+                    className="bg-background border-orange-900/20 hover:border-orange-700/30 transition-all"
                   >
                     <CardContent className="p-4">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                           <div className="bg-muted/20 rounded-full p-2">
-                            <User className="h-5 w-5 text-emerald-400" />
+                            <User className="h-5 w-5 text-orange-400" />
                           </div>
                           <div>
-                            <h3 className="font-medium text-white">
+                            <h3 className="font-medium text-foreground">
                               {doctor.name}
                             </h3>
                             <p className="text-sm text-muted-foreground">
@@ -140,7 +133,7 @@ export function VerifiedDoctors({ doctors }) {
                                   handleStatusChange(doctor, false)
                                 }
                                 disabled={loading}
-                                className="border-emerald-900/30 hover:bg-muted/80"
+                                className="border-orange-900/30 hover:bg-muted/80"
                               >
                                 {loading && targetDoctor?.id === doctor.id ? (
                                   <Loader2 className="h-4 w-4 mr-1 animate-spin" />
@@ -154,7 +147,7 @@ export function VerifiedDoctors({ doctors }) {
                             <>
                               <Badge
                                 variant="outline"
-                                className="bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                                className="bg-orange-900/20 border-orange-900/30 text-orange-400"
                               >
                                 Active
                               </Badge>

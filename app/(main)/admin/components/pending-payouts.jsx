@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -39,7 +39,7 @@ export function PendingPayouts({ payouts }) {
   const [showApproveDialog, setShowApproveDialog] = useState(false);
 
   // Custom hook for approve payout server action
-  const { loading, data, fn: submitApproval } = useFetch(approvePayout);
+  const { loading, fn: submitApproval } = useFetch(approvePayout);
 
   // Handle view details
   const handleViewDetails = (payout) => {
@@ -59,16 +59,13 @@ export function PendingPayouts({ payouts }) {
     const formData = new FormData();
     formData.append("payoutId", selectedPayout.id);
 
-    await submitApproval(formData);
-  };
-
-  useEffect(() => {
-    if (data?.success) {
+    const result = await submitApproval(formData);
+    if (result?.success) {
       setShowApproveDialog(false);
       setSelectedPayout(null);
       toast.success("Payout approved successfully!");
     }
-  }, [data]);
+  };
 
   const closeDialogs = () => {
     setSelectedPayout(null);
@@ -77,9 +74,9 @@ export function PendingPayouts({ payouts }) {
 
   return (
     <div>
-      <Card className="bg-muted/20 border-emerald-900/20">
+      <Card className="bg-muted/20 border-orange-900/20">
         <CardHeader>
-          <CardTitle className="text-xl font-bold text-white">
+          <CardTitle className="text-xl font-bold text-foreground">
             Pending Payouts
           </CardTitle>
           <CardDescription>
@@ -96,16 +93,16 @@ export function PendingPayouts({ payouts }) {
               {payouts.map((payout) => (
                 <Card
                   key={payout.id}
-                  className="bg-background border-emerald-900/20 hover:border-emerald-700/30 transition-all"
+                  className="bg-background border-orange-900/20 hover:border-orange-700/30 transition-all"
                 >
                   <CardContent className="p-4">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div className="flex items-start gap-3">
                         <div className="bg-muted/20 rounded-full p-2 mt-1">
-                          <User className="h-5 w-5 text-emerald-400" />
+                          <User className="h-5 w-5 text-orange-400" />
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-medium text-white">
+                          <h3 className="font-medium text-foreground">
                             {payout.doctor.name}
                           </h3>
                           <p className="text-sm text-muted-foreground">
@@ -113,14 +110,14 @@ export function PendingPayouts({ payouts }) {
                           </p>
                           <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-muted-foreground">
                             <div className="flex items-center">
-                              <DollarSign className="h-4 w-4 mr-1 text-emerald-400" />
+                              <DollarSign className="h-4 w-4 mr-1 text-orange-400" />
                               <span>
                                 {payout.credits} credits • $
                                 {payout.netAmount.toFixed(2)}
                               </span>
                             </div>
                             <div className="flex items-center">
-                              <Mail className="h-4 w-4 mr-1 text-emerald-400" />
+                              <Mail className="h-4 w-4 mr-1 text-orange-400" />
                               <span className="text-xs">
                                 {payout.paypalEmail}
                               </span>
@@ -147,14 +144,14 @@ export function PendingPayouts({ payouts }) {
                             variant="outline"
                             size="sm"
                             onClick={() => handleViewDetails(payout)}
-                            className="border-emerald-900/30 hover:bg-muted/80"
+                            className="border-orange-900/30 hover:bg-muted/80"
                           >
                             View Details
                           </Button>
                           <Button
                             size="sm"
                             onClick={() => handleApprovePayout(payout)}
-                            className="bg-emerald-600 hover:bg-emerald-700"
+                            className="bg-orange-600 hover:bg-orange-700"
                           >
                             <Check className="h-4 w-4 mr-1" />
                             Approve
@@ -175,7 +172,7 @@ export function PendingPayouts({ payouts }) {
         <Dialog open={!!selectedPayout} onOpenChange={closeDialogs}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-white">
+              <DialogTitle className="text-xl font-bold text-foreground">
                 Payout Request Details
               </DialogTitle>
               <DialogDescription>
@@ -187,27 +184,27 @@ export function PendingPayouts({ payouts }) {
               {/* Chef Information */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <ChefHat className="h-5 w-5 text-emerald-400" />
-                  <h3 className="text-white font-medium">Chef Information</h3>
+                  <ChefHat className="h-5 w-5 text-orange-400" />
+                  <h3 className="text-foreground font-medium">Chef Information</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">
                       Name
                     </p>
-                    <p className="text-white">{selectedPayout.doctor.name}</p>
+                    <p className="text-foreground">{selectedPayout.doctor.name}</p>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">
                       Email
                     </p>
-                    <p className="text-white">{selectedPayout.doctor.email}</p>
+                    <p className="text-foreground">{selectedPayout.doctor.email}</p>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">
                       Specialty
                     </p>
-                    <p className="text-white">
+                    <p className="text-foreground">
                       {selectedPayout.doctor.specialty}
                     </p>
                   </div>
@@ -215,7 +212,7 @@ export function PendingPayouts({ payouts }) {
                     <p className="text-sm font-medium text-muted-foreground">
                       Current Credits
                     </p>
-                    <p className="text-white">
+                    <p className="text-foreground">
                       {selectedPayout.doctor.credits}
                     </p>
                   </div>
@@ -225,15 +222,15 @@ export function PendingPayouts({ payouts }) {
               {/* Payout Information */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <DollarSign className="h-5 w-5 text-emerald-400" />
-                  <h3 className="text-white font-medium">Payout Details</h3>
+                  <DollarSign className="h-5 w-5 text-orange-400" />
+                  <h3 className="text-foreground font-medium">Payout Details</h3>
                 </div>
-                <div className="bg-muted/20 p-4 rounded-lg border border-emerald-900/20 space-y-3">
+                <div className="bg-muted/20 p-4 rounded-lg border border-orange-900/20 space-y-3">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">
                       Credits to pay out:
                     </span>
-                    <span className="text-white font-medium">
+                    <span className="text-foreground font-medium">
                       {selectedPayout.credits}
                     </span>
                   </div>
@@ -241,7 +238,7 @@ export function PendingPayouts({ payouts }) {
                     <span className="text-muted-foreground">
                       Gross amount (10 USD/credit):
                     </span>
-                    <span className="text-white">
+                    <span className="text-foreground">
                       ${selectedPayout.amount.toFixed(2)}
                     </span>
                   </div>
@@ -249,21 +246,21 @@ export function PendingPayouts({ payouts }) {
                     <span className="text-muted-foreground">
                       Platform fee (2 USD/credit):
                     </span>
-                    <span className="text-white">
+                    <span className="text-foreground">
                       -${selectedPayout.platformFee.toFixed(2)}
                     </span>
                   </div>
-                  <div className="border-t border-emerald-900/20 pt-3 flex justify-between font-medium">
-                    <span className="text-white">Net payout:</span>
-                    <span className="text-emerald-400">
+                  <div className="border-t border-orange-900/20 pt-3 flex justify-between font-medium">
+                    <span className="text-foreground">Net payout:</span>
+                    <span className="text-orange-400">
                       ${selectedPayout.netAmount.toFixed(2)}
                     </span>
                   </div>
-                  <div className="border-t border-emerald-900/20 pt-3">
+                  <div className="border-t border-orange-900/20 pt-3">
                     <p className="text-sm font-medium text-muted-foreground">
                       PayPal Email
                     </p>
-                    <p className="text-white">{selectedPayout.paypalEmail}</p>
+                    <p className="text-foreground">{selectedPayout.paypalEmail}</p>
                   </div>
                 </div>
               </div>
@@ -286,7 +283,7 @@ export function PendingPayouts({ payouts }) {
               <Button
                 variant="outline"
                 onClick={closeDialogs}
-                className="border-emerald-900/30"
+                className="border-orange-900/30"
               >
                 Close
               </Button>
@@ -295,7 +292,7 @@ export function PendingPayouts({ payouts }) {
                 disabled={
                   selectedPayout.doctor.credits < selectedPayout.credits
                 }
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-orange-600 hover:bg-orange-700"
               >
                 <Check className="h-4 w-4 mr-1" />
                 Approve Payout
@@ -313,7 +310,7 @@ export function PendingPayouts({ payouts }) {
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-white">
+              <DialogTitle className="text-xl font-bold text-foreground">
                 Confirm Payout Approval
               </DialogTitle>
               <DialogDescription>
@@ -329,7 +326,7 @@ export function PendingPayouts({ payouts }) {
                   <ul className="mt-2 space-y-1 list-disc pl-4">
                     <li>
                       Deduct {selectedPayout.credits} credits from Dr.{" "}
-                      {selectedPayout.doctor.name}'s account
+                      {selectedPayout.doctor.name}&apos;s account
                     </li>
                     <li>Mark the payout as PROCESSED</li>
                     <li>This action cannot be undone</li>
@@ -337,22 +334,22 @@ export function PendingPayouts({ payouts }) {
                 </AlertDescription>
               </Alert>
 
-              <div className="bg-muted/20 p-4 rounded-lg border border-emerald-900/20">
+              <div className="bg-muted/20 p-4 rounded-lg border border-orange-900/20">
                 <div className="flex justify-between mb-2">
                   <span className="text-muted-foreground">Doctor:</span>
-                  <span className="text-white">
+                  <span className="text-foreground">
                     Dr. {selectedPayout.doctor.name}
                   </span>
                 </div>
                 <div className="flex justify-between mb-2">
                   <span className="text-muted-foreground">Amount to pay:</span>
-                  <span className="text-emerald-400 font-medium">
+                  <span className="text-orange-400 font-medium">
                     ${selectedPayout.netAmount.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">PayPal:</span>
-                  <span className="text-white text-sm">
+                  <span className="text-foreground text-sm">
                     {selectedPayout.paypalEmail}
                   </span>
                 </div>
@@ -366,14 +363,14 @@ export function PendingPayouts({ payouts }) {
                 variant="outline"
                 onClick={() => setShowApproveDialog(false)}
                 disabled={loading}
-                className="border-emerald-900/30"
+                className="border-orange-900/30"
               >
                 Cancel
               </Button>
               <Button
                 onClick={confirmApproval}
                 disabled={loading}
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-orange-600 hover:bg-orange-700"
               >
                 {loading ? (
                   <>

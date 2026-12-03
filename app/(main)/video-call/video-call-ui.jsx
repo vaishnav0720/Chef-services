@@ -22,6 +22,7 @@ export default function VideoCall({ sessionId, token }) {
   const [isConnected, setIsConnected] = useState(false);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
+  const [isPublisherReady, setIsPublisherReady] = useState(false);
 
   const sessionRef = useRef(null);
   const publisherRef = useRef(null);
@@ -101,6 +102,7 @@ export default function VideoCall({ sessionId, token }) {
             }
           }
         );
+        setIsPublisherReady(true);
       });
 
       sessionRef.current.on("sessionDisconnected", () => {
@@ -154,6 +156,7 @@ export default function VideoCall({ sessionId, token }) {
       publisherRef.current.destroy();
       publisherRef.current = null;
     }
+    setIsPublisherReady(false);
 
     // Disconnect session
     if (sessionRef.current) {
@@ -179,7 +182,7 @@ export default function VideoCall({ sessionId, token }) {
   if (!sessionId || !token || !appId) {
     return (
       <div className="container mx-auto px-4 py-12 text-center">
-        <h1 className="text-3xl font-bold text-white mb-4">
+        <h1 className="text-3xl font-bold text-foreground mb-4">
           Invalid Video Call
         </h1>
         <p className="text-muted-foreground mb-6">
@@ -187,7 +190,7 @@ export default function VideoCall({ sessionId, token }) {
         </p>
         <Button
           onClick={() => router.push("/booking")}
-          className="bg-emerald-600 hover:bg-emerald-700"
+          className="bg-orange-600 hover:bg-orange-700"
         >
           Back to Bookings
         </Button>
@@ -208,7 +211,7 @@ export default function VideoCall({ sessionId, token }) {
 
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-white mb-2">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
             Video Consultation
           </h1>
           <p className="text-muted-foreground">
@@ -222,8 +225,8 @@ export default function VideoCall({ sessionId, token }) {
 
         {isLoading && !scriptLoaded ? (
           <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="h-12 w-12 text-emerald-400 animate-spin mb-4" />
-            <p className="text-white text-lg">
+            <Loader2 className="h-12 w-12 text-orange-400 animate-spin mb-4" />
+            <p className="text-foreground text-lg">
               Loading video call components...
             </p>
           </div>
@@ -231,8 +234,8 @@ export default function VideoCall({ sessionId, token }) {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Publisher (Your video) */}
-              <div className="border border-emerald-900/20 rounded-lg overflow-hidden">
-                <div className="bg-emerald-900/10 px-3 py-2 text-emerald-400 text-sm font-medium">
+              <div className="border border-orange-900/20 rounded-lg overflow-hidden">
+                <div className="bg-orange-900/10 px-3 py-2 text-orange-400 text-sm font-medium">
                   You
                 </div>
                 <div
@@ -242,7 +245,7 @@ export default function VideoCall({ sessionId, token }) {
                   {!scriptLoaded && (
                     <div className="flex items-center justify-center h-full">
                       <div className="bg-muted/20 rounded-full p-8">
-                        <User className="h-12 w-12 text-emerald-400" />
+                        <User className="h-12 w-12 text-orange-400" />
                       </div>
                     </div>
                   )}
@@ -250,8 +253,8 @@ export default function VideoCall({ sessionId, token }) {
               </div>
 
               {/* Subscriber (Other person's video) */}
-              <div className="border border-emerald-900/20 rounded-lg overflow-hidden">
-                <div className="bg-emerald-900/10 px-3 py-2 text-emerald-400 text-sm font-medium">
+              <div className="border border-orange-900/20 rounded-lg overflow-hidden">
+                <div className="bg-orange-900/10 px-3 py-2 text-orange-400 text-sm font-medium">
                   Other Participant
                 </div>
                 <div
@@ -261,7 +264,7 @@ export default function VideoCall({ sessionId, token }) {
                   {(!isConnected || !scriptLoaded) && (
                     <div className="flex items-center justify-center h-full">
                       <div className="bg-muted/20 rounded-full p-8">
-                        <User className="h-12 w-12 text-emerald-400" />
+                        <User className="h-12 w-12 text-orange-400" />
                       </div>
                     </div>
                   )}
@@ -277,10 +280,10 @@ export default function VideoCall({ sessionId, token }) {
                 onClick={toggleVideo}
                 className={`rounded-full p-4 h-14 w-14 ${
                   isVideoEnabled
-                    ? "border-emerald-900/30"
+                    ? "border-orange-900/30"
                     : "bg-red-900/20 border-red-900/30 text-red-400"
                 }`}
-                disabled={!publisherRef.current}
+                disabled={!isPublisherReady}
               >
                 {isVideoEnabled ? <Video /> : <VideoOff />}
               </Button>
@@ -291,10 +294,10 @@ export default function VideoCall({ sessionId, token }) {
                 onClick={toggleAudio}
                 className={`rounded-full p-4 h-14 w-14 ${
                   isAudioEnabled
-                    ? "border-emerald-900/30"
+                    ? "border-orange-900/30"
                     : "bg-red-900/20 border-red-900/30 text-red-400"
                 }`}
-                disabled={!publisherRef.current}
+                disabled={!isPublisherReady}
               >
                 {isAudioEnabled ? <Mic /> : <MicOff />}
               </Button>
@@ -315,7 +318,7 @@ export default function VideoCall({ sessionId, token }) {
                 {isAudioEnabled ? " Microphone on" : " Microphone off"}
               </p>
               <p className="text-muted-foreground text-sm mt-1">
-                When you're finished with your consultation, click the red
+                When you&apos;re finished with your consultation, click the red
                 button to end the call
               </p>
             </div>

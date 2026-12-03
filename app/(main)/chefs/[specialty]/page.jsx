@@ -1,33 +1,77 @@
-export default function SpecialtyPage({ params }) {
-  const rawTitle = decodeURIComponent(params.specialty || "");
-  const key = rawTitle.trim().toLowerCase();
+import Link from "next/link";
+import Image from "next/image";
+import { getVerifiedChefs, getChefsByState } from "@/actions/chefs-listing";
+import { INDIAN_STATES } from "@/lib/india";
+import { DoctorCard } from "./components/chef-card";
 
-  const OCCASION_IMAGES = {
-    "birthday party": "https://images.unsplash.com/photo-1519741347685-5821ea4b4b33?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    anniversary: "https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    housewarming: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    festival: "https://images.unsplash.com/photo-1473093226795-183be2f4d291?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    corporate: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    engagement: "https://images.unsplash.com/photo-1519222970733-f546218fa6d7?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    "shadi ka ghar": "https://images.unsplash.com/photo-1519222970733-f546218fa6d7?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    "bachelor party": "https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-    "baby shower": "https://images.unsplash.com/photo-1511353189987-68d6005f1f64?auto=format&fit=crop&w=1200&h=800&q=80&fm=png",
-  };
+const makeImage = (prompt) =>
+  `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(
+    prompt
+  )}&image_size=landscape_16_9`;
 
-  const src = OCCASION_IMAGES[key] || `https://placehold.co/1200x800/png?text=${encodeURIComponent(rawTitle || "Occasion")}`;
+export default async function SpecialtyPage({ params }) {
+  const { specialty } = await params;
+  const rawTitle = decodeURIComponent(specialty || "");
+  const isAll = rawTitle.trim().toLowerCase() === "all";
+
+  const stateName = INDIAN_STATES.find(
+    (state) => state.toLowerCase() === rawTitle.trim().toLowerCase()
+  );
+
+  const { chefs } =
+    isAll || !stateName
+      ? await getVerifiedChefs()
+      : await getChefsByState(stateName);
+
+  const chefList = chefs || [];
+  const title = isAll || !stateName ? "All Chefs" : stateName;
+
+  const banner = makeImage(
+    isAll || !stateName
+      ? "A group of professional Indian chefs in white chef uniforms cooking together in a modern kitchen, warm lighting, photorealistic, high detail"
+      : `Top-down photo of an iconic traditional food platter from ${stateName}, India, regional ${stateName} cuisine, vibrant colors, festive, warm natural light, appetizing, high detail`
+  );
 
   return (
-    <div className="px-6 md:px-8 lg:px-10 py-10">
-      <a href="/chefs" className="inline-block mb-6 text-sm text-emerald-600 hover:text-emerald-700">← Back to Chefs</a>
-      <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-emerald-900">{rawTitle}</h1>
-      <p className="mt-2 text-emerald-700">Curated menus and services tailored for your {rawTitle.toLowerCase()}.</p>
-      <div className="mt-8">
-        <img
-          src={src}
-          alt={rawTitle}
-          className="w-full max-w-4xl rounded-xl border border-emerald-200 shadow-sm"
-        />
-      </div>
+    <div className="px-4 md:px-8 py-6">
+      <Link
+        href="/chefs"
+        className="inline-block mb-6 text-sm text-orange-400 hover:text-orange-300"
+      >
+        ← Back to Chefs
+      </Link>
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+        {title}
+      </h1>
+      <p className="mt-2 text-muted-foreground">
+        {isAll || !stateName
+          ? "All verified chefs on the platform."
+          : `Verified chefs available in ${stateName}.`}
+      </p>
+
+      <Image
+        src={banner}
+        alt={title}
+        width={1200}
+        height={675}
+        priority
+        unoptimized
+        className="mt-6 h-auto w-full max-w-4xl rounded-xl border border-orange-900/40 object-cover"
+      />
+
+      <section className="mt-10">
+        {chefList.length === 0 ? (
+          <p className="mt-4 text-muted-foreground">
+            No verified chefs are available here yet. Please check back soon.
+          </p>
+        ) : (
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {chefList.map((chef) => (
+              <DoctorCard key={chef.id} doctor={chef} />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

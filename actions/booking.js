@@ -22,7 +22,9 @@ function getVonagePrivateKey() {
 
   // Treat as file path
   try {
-    const filePath = path.isAbsolute(key) ? key : path.join(process.cwd(), key);
+    const filePath = path.isAbsolute(key)
+      ? key
+      : path.join(/* turbopackIgnore: true */ process.cwd(), key);
     return fs.readFileSync(filePath, "utf8");
   } catch (e) {
     console.error("Failed to read VONAGE_PRIVATE_KEY file:", e.message);

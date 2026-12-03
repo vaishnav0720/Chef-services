@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChefHat } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,13 +20,14 @@ export default function Home() {
               >
                 Chef services made simple
               </Badge>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
                 Connect with chefs <br />
                 <span className="gradient-title">anytime, anywhere</span>
               </h1>
               <p className="text-muted-foreground text-lg md:text-xl max-w-md">
-                Book chef services, consult via video, and manage your bookings
-                all in one secure platform.
+                Where a love for food meets mastery in the kitchen — discover
+                trusted chefs, book a private video consultation, and turn every
+                meal into a memory worth savoring.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
@@ -43,7 +43,7 @@ export default function Home() {
                   asChild
                   variant="outline"
                   size="lg"
-                  className="border-white/30 hover:bg-muted/80"
+                  className="border-border hover:bg-muted/80"
                 >
                   <Link href="/chefs">Find Chefs</Link>
                 </Button>
@@ -62,7 +62,7 @@ export default function Home() {
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold text-white">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">
               Find Your Chef
             </h2>
             <p className="text-muted-foreground">
@@ -72,7 +72,7 @@ export default function Home() {
           <div className="max-w-6xl mx-auto mb-10">
           </div>
           <div className="flex justify-center">
-            <Button asChild className="bg-emerald-600 hover:bg-emerald-700">
+            <Button asChild className="bg-orange-600 hover:bg-orange-700">
               <Link href="/chefs">Browse Chefs</Link>
             </Button>
           </div>
@@ -83,7 +83,7 @@ export default function Home() {
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
               How It Works
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -95,13 +95,13 @@ export default function Home() {
             {features.map((feature, index) => (
               <Card
                 key={index}
-                className="bg-card border-white/10 hover:border-white/20 transition-all duration-300"
+                className="bg-card border-border transition-all duration-300"
               >
                 <CardHeader className="pb-2">
                   <div className="bg-gradient-to-r from-pink-500/10 to-indigo-500/10 p-3 rounded-lg w-fit mb-4">
                     {feature.icon}
                   </div>
-                  <CardTitle className="text-xl font-semibold text-white">
+                  <CardTitle className="text-xl font-semibold text-foreground">
                     {feature.title}
                   </CardTitle>
                 </CardHeader>
@@ -114,7 +114,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Pricing Section with green medical styling */}
+      {/* Pricing Section with orange medical styling */}
       <section id="pricing" className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
@@ -124,7 +124,7 @@ export default function Home() {
             >
               Affordable Chef Services
             </Badge>
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
               Booking Packages
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -137,9 +137,9 @@ export default function Home() {
             <Pricing />
 
             {/* Description */}
-            <Card className="mt-12 bg-muted/20 border-white/10">
+            <Card className="mt-12 bg-muted/20 border-border">
               <CardHeader>
-                <CardTitle className="text-xl font-semibold text-white flex items-center">
+                <CardTitle className="text-xl font-semibold text-foreground flex items-center">
                   <ChefHat className="h-5 w-5 mr-2 text-fuchsia-400" />
                   How Our Credit System Works
                 </CardTitle>
@@ -177,7 +177,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials with green medical accents */}
+      {/* Testimonials with orange medical accents */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
@@ -187,7 +187,7 @@ export default function Home() {
             >
               Success Stories
             </Badge>
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
               What Our Users Say
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -199,17 +199,17 @@ export default function Home() {
             {testimonials.map((testimonial, index) => (
               <Card
                 key={index}
-                className="border-white/10 hover:border-white/20 transition-all"
+                className="border-border transition-all"
               >
                 <CardContent className="pt-6">
                   <div className="flex items-center mb-4">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-r from-pink-500/10 to-indigo-500/10 flex items-center justify-center mr-4">
-                      <span className="text-white font-bold">
+                      <span className="text-foreground font-bold">
                         {testimonial.initials}
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-white">
+                      <h4 className="font-semibold text-foreground">
                         {testimonial.name}
                       </h4>
                       <p className="text-sm text-muted-foreground">
@@ -230,7 +230,7 @@ export default function Home() {
       {/* CTA Section with colorful styling */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <Card className="bg-gradient-to-r from-pink-600/25 via-violet-600/25 to-indigo-600/25 border-white/10">
+          <Card className="bg-gradient-to-r from-pink-600/25 via-violet-600/25 to-indigo-600/25 border-border">
             <CardContent className="p-8 md:p-12 lg:p-16 relative overflow-hidden">
               <div className="text-center space-y-6">
                 <h2 className="text-3xl md:text-4xl font-bold gradient-title">
@@ -240,7 +240,7 @@ export default function Home() {
                   Join top chefs and start taking bookings today.
                 </p>
                 <div className="max-w-2xl relative z-10">
-                  <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+                  <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
                     Ready to plan your next culinary experience?
                   </h2>
                   <p className="text-lg text-muted-foreground mb-8">
@@ -260,7 +260,7 @@ export default function Home() {
                       asChild
                       variant="outline"
                       size="lg"
-                      className="border-white/30 hover:bg-muted/80"
+                      className="border-border hover:bg-muted/80"
                     >
                       <Link href="#pricing">View Pricing</Link>
                     </Button>

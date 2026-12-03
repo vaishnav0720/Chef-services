@@ -14,6 +14,11 @@ const nextConfig = {
         hostname: "images.clerk.dev",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "coresg-normal.trae.ai",
+        pathname: "/**",
+      },
     ],
   },
 };

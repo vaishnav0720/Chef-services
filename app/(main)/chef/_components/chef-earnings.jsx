@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +42,7 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
   } = earnings;
 
   // Custom hook for payout request
-  const { loading, data, fn: submitPayoutRequest } = useFetch(requestPayout);
+  const { loading, fn: submitPayoutRequest } = useFetch(requestPayout);
 
   // Check if there's any pending payout
   const pendingPayout = payouts.find(
@@ -60,16 +60,13 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
     const formData = new FormData();
     formData.append("paypalEmail", paypalEmail);
 
-    await submitPayoutRequest(formData);
-  };
-
-  useEffect(() => {
-    if (data?.success) {
+    const result = await submitPayoutRequest(formData);
+    if (result?.success) {
       setShowPayoutDialog(false);
       setPaypalEmail("");
       toast.success("Payout request submitted successfully!");
     }
-  }, [data]);
+  };
 
   const platformFee = availableCredits * 2; // $2 per credit
 
@@ -77,73 +74,73 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
     <div className="space-y-6">
       {/* Earnings Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="border-emerald-900/20">
+        <Card className="border-orange-900/20">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">
                   Available Credits
                 </p>
-                <p className="text-3xl font-bold text-white">
+                <p className="text-3xl font-bold text-foreground">
                   {availableCredits}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   ${availablePayout.toFixed(2)} available for payout
                 </p>
               </div>
-              <div className="bg-emerald-900/20 p-3 rounded-full">
-                <Coins className="h-6 w-6 text-emerald-400" />
+              <div className="bg-orange-900/20 p-3 rounded-full">
+                <Coins className="h-6 w-6 text-orange-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-900/20">
+        <Card className="border-orange-900/20">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">This Month</p>
-                <p className="text-3xl font-bold text-white">
+                <p className="text-3xl font-bold text-foreground">
                   ${thisMonthEarnings.toFixed(2)}
                 </p>
               </div>
-              <div className="bg-emerald-900/20 p-3 rounded-full">
-                <TrendingUp className="h-6 w-6 text-emerald-400" />
+              <div className="bg-orange-900/20 p-3 rounded-full">
+                <TrendingUp className="h-6 w-6 text-orange-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-900/20">
+        <Card className="border-orange-900/20">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">
                   Total Appointments
                 </p>
-                <p className="text-3xl font-bold text-white">
+                <p className="text-3xl font-bold text-foreground">
                   {completedAppointments}
                 </p>
                 <p className="text-xs text-muted-foreground">completed</p>
               </div>
-              <div className="bg-emerald-900/20 p-3 rounded-full">
-                <Calendar className="h-6 w-6 text-emerald-400" />
+              <div className="bg-orange-900/20 p-3 rounded-full">
+                <Calendar className="h-6 w-6 text-orange-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-900/20">
+        <Card className="border-orange-900/20">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Avg/Month</p>
-                <p className="text-3xl font-bold text-white">
+                <p className="text-3xl font-bold text-foreground">
                   ${averageEarningsPerMonth.toFixed(2)}
                 </p>
               </div>
-              <div className="bg-emerald-900/20 p-3 rounded-full">
-                <BarChart3 className="h-6 w-6 text-emerald-400" />
+              <div className="bg-orange-900/20 p-3 rounded-full">
+                <BarChart3 className="h-6 w-6 text-orange-400" />
               </div>
             </div>
           </CardContent>
@@ -151,18 +148,18 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
       </div>
 
       {/* Payout Section */}
-      <Card className="border-emerald-900/20">
+      <Card className="border-orange-900/20">
         <CardHeader>
-          <CardTitle className="text-xl font-bold text-white flex items-center">
-            <CreditCard className="h-5 w-5 mr-2 text-emerald-400" />
+          <CardTitle className="text-xl font-bold text-foreground flex items-center">
+            <CreditCard className="h-5 w-5 mr-2 text-orange-400" />
             Payout Management
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Current Payout Status */}
-          <div className="bg-muted/20 p-4 rounded-lg border border-emerald-900/20">
+          <div className="bg-muted/20 p-4 rounded-lg border border-orange-900/20">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-medium text-white">
+              <h3 className="text-lg font-medium text-foreground">
                 Available for Payout
               </h3>
               {pendingPayout ? (
@@ -175,7 +172,7 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
               ) : (
                 <Badge
                   variant="outline"
-                  className="bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                  className="bg-orange-900/20 border-orange-900/30 text-orange-400"
                 >
                   Available
                 </Badge>
@@ -187,19 +184,19 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                   <div>
                     <p className="text-muted-foreground">Pending Credits</p>
-                    <p className="text-white font-medium">
+                    <p className="text-foreground font-medium">
                       {pendingPayout.credits}
                     </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Pending Amount</p>
-                    <p className="text-white font-medium">
+                    <p className="text-foreground font-medium">
                       ${pendingPayout.netAmount.toFixed(2)}
                     </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">PayPal Email</p>
-                    <p className="text-white font-medium text-xs">
+                    <p className="text-foreground font-medium text-xs">
                       {pendingPayout.paypalEmail}
                     </p>
                   </div>
@@ -207,8 +204,8 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription className="text-sm">
-                    Your payout request is being processed. You'll receive the
-                    payment once an admin approves it. Your credits will be
+                    Your payout request is being processed. You&apos;ll receive
+                    the payment once an admin approves it. Your credits will be
                     deducted after processing.
                   </AlertDescription>
                 </Alert>
@@ -217,17 +214,17 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                 <div>
                   <p className="text-muted-foreground">Available Credits</p>
-                  <p className="text-white font-medium">{availableCredits}</p>
+                  <p className="text-foreground font-medium">{availableCredits}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Payout Amount</p>
-                  <p className="text-white font-medium">
+                  <p className="text-foreground font-medium">
                     ${availablePayout.toFixed(2)}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Platform Fee</p>
-                  <p className="text-white font-medium">
+                  <p className="text-foreground font-medium">
                     ${platformFee.toFixed(2)}
                   </p>
                 </div>
@@ -237,7 +234,7 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
             {!pendingPayout && availableCredits > 0 && (
               <Button
                 onClick={() => setShowPayoutDialog(true)}
-                className="w-full mt-4 bg-emerald-600 hover:bg-emerald-700"
+                className="w-full mt-4 bg-orange-600 hover:bg-orange-700"
               >
                 Request Payout for All Credits
               </Button>
@@ -266,15 +263,15 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
           {/* Payout History */}
           {payouts.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-lg font-medium text-white">Payout History</h3>
+              <h3 className="text-lg font-medium text-foreground">Payout History</h3>
               <div className="space-y-2">
                 {payouts.slice(0, 5).map((payout) => (
                   <div
                     key={payout.id}
-                    className="flex items-center justify-between p-3 rounded-md bg-muted/10 border border-emerald-900/10"
+                    className="flex items-center justify-between p-3 rounded-md bg-muted/10 border border-orange-900/10"
                   >
                     <div>
-                      <p className="text-white font-medium">
+                      <p className="text-foreground font-medium">
                         {format(new Date(payout.createdAt), "MMM d, yyyy")}
                       </p>
                       <p className="text-sm text-muted-foreground">
@@ -289,7 +286,7 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
                       variant="outline"
                       className={
                         payout.status === "PROCESSED"
-                          ? "bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                          ? "bg-orange-900/20 border-orange-900/30 text-orange-400"
                           : "bg-amber-900/20 border-amber-900/30 text-amber-400"
                       }
                     >
@@ -307,7 +304,7 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
       <Dialog open={showPayoutDialog} onOpenChange={setShowPayoutDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-white">
+            <DialogTitle className="text-xl font-bold text-foreground">
               Request Payout
             </DialogTitle>
             <DialogDescription>
@@ -321,11 +318,11 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
                 <span className="text-muted-foreground">
                   Available credits:
                 </span>
-                <span className="text-white">{availableCredits}</span>
+                <span className="text-foreground">{availableCredits}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Gross amount:</span>
-                <span className="text-white">
+                <span className="text-foreground">
                   ${(availableCredits * 10).toFixed(2)}
                 </span>
               </div>
@@ -333,11 +330,11 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
                 <span className="text-muted-foreground">
                   Platform fee (20%):
                 </span>
-                <span className="text-white">-${platformFee.toFixed(2)}</span>
+                <span className="text-foreground">-${platformFee.toFixed(2)}</span>
               </div>
-              <div className="border-t border-emerald-900/20 pt-2 flex justify-between font-medium">
-                <span className="text-white">Net payout:</span>
-                <span className="text-emerald-400">
+              <div className="border-t border-orange-900/20 pt-2 flex justify-between font-medium">
+                <span className="text-foreground">Net payout:</span>
+                <span className="text-orange-400">
                   ${availablePayout.toFixed(2)}
                 </span>
               </div>
@@ -351,7 +348,7 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
                 placeholder="your-email@paypal.com"
                 value={paypalEmail}
                 onChange={(e) => setPaypalEmail(e.target.value)}
-                className="bg-background border-emerald-900/20"
+                className="bg-background border-orange-900/20"
                 required
               />
               <p className="text-sm text-muted-foreground">
@@ -374,14 +371,14 @@ export function DoctorEarnings({ earnings, payouts = [] }) {
                 variant="outline"
                 onClick={() => setShowPayoutDialog(false)}
                 disabled={loading}
-                className="border-emerald-900/30"
+                className="border-orange-900/30"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-orange-600 hover:bg-orange-700"
               >
                 {loading ? (
                   <>

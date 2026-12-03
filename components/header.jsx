@@ -1,4 +1,3 @@
-import React from "react";
 import { Button } from "./ui/button";
 import {
   Calendar,
@@ -6,6 +5,7 @@ import {
   ShieldCheck,
   ChefHat,
   User,
+  Search,
 } from "lucide-react";
 import Link from "next/link";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
@@ -13,6 +13,7 @@ import { checkUser } from "@/lib/checkUser";
 import { Badge } from "./ui/badge";
 import { checkAndAllocateCredits } from "@/actions/credits";
 import Image from "next/image";
+import { ThemeToggle } from "./theme-toggle";
 
 export default async function Header() {
   const user = await checkUser();
@@ -27,15 +28,33 @@ export default async function Header() {
           <Image
             src="/logo.png"
             alt="Chef Booking Platform Logo"
-            width={200}
-            height={60}
-            className="h-10 w-auto object-contain"
+            width={140}
+            height={80}
+            priority
+            className="h-10 w-auto object-contain dark:invert"
           />
         </Link>
 
         {/* Action Buttons */}
         <div className="flex items-center space-x-2">
+          <ThemeToggle />
           <SignedIn>
+            {/* Find Chefs */}
+            {(user?.role === "USER" || user?.role === "CHEF") && (
+              <Link href="/chefs">
+                <Button
+                  variant="outline"
+                  className="hidden md:inline-flex items-center gap-2"
+                >
+                  <Search className="h-4 w-4" />
+                  Find Chefs
+                </Button>
+                <Button variant="ghost" className="md:hidden w-10 h-10 p-0">
+                  <Search className="h-4 w-4" />
+                </Button>
+              </Link>
+            )}
+
             {/* Admin Links */}
             {user?.role === "ADMIN" && (
               <Link href="/admin">
@@ -105,10 +124,10 @@ export default async function Header() {
             <Link href={user?.role === "USER" ? "/pricing" : "/chef"}>
               <Badge
                 variant="outline"
-                className="h-9 bg-emerald-900/20 border-emerald-700/30 px-3 py-1 flex items-center gap-2"
+                className="h-9 bg-orange-900/20 border-orange-700/30 px-3 py-1 flex items-center gap-2"
               >
-                <CreditCard className="h-3.5 w-3.5 text-emerald-400" />
-                <span className="text-emerald-400">
+                <CreditCard className="h-3.5 w-3.5 text-orange-400" />
+                <span className="text-orange-400">
                   {user && user.role !== "ADMIN" ? (
                     <>
                       {user.credits}{" "}

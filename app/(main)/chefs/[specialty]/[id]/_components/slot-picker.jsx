@@ -38,7 +38,7 @@ return (
 
 <TabsContent key={day.date} value={day.date} className="mt-4">
 
-<Card className="border-emerald-900/20">
+<Card className="border-orange-900/20">
 
 <CardContent className="pt-6">
 
@@ -52,11 +52,11 @@ return (
 
 key={`${day.date}-${idx}`}
 
-className="flex items-center justify-between rounded-md border border-emerald-900/30 bg-emerald-900/10 p-3"
+className="flex items-center justify-between rounded-md border border-orange-900/30 bg-orange-900/10 p-3"
 
 >
 
-<div className="text-sm text-white">
+<div className="text-sm text-foreground">
 
 <div className="font-medium">{slot.formatted}</div>
 
@@ -66,7 +66,7 @@ className="flex items-center justify-between rounded-md border border-emerald-90
 
 <Button
 
-className="bg-emerald-600 hover:bg-emerald-700"
+className="bg-orange-600 hover:bg-orange-700"
 
 onClick={() => onSelectSlot?.(slot)}
 
@@ -92,7 +92,7 @@ No available slots for {day.displayDate}
 
 )}
 
-<Separator className="mt-6 bg-emerald-900/20" />
+<Separator className="mt-6 bg-orange-900/20" />
 
 </CardContent>
 

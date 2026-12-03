@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -49,22 +49,18 @@ export function AppointmentCard({
   const {
     loading: cancelLoading,
     fn: submitCancel,
-    data: cancelData,
   } = useFetch(cancelAppointment);
   const {
     loading: notesLoading,
     fn: submitNotes,
-    data: notesData,
   } = useFetch(addAppointmentNotes);
   const {
     loading: tokenLoading,
     fn: submitTokenRequest,
-    data: tokenData,
   } = useFetch(generateVideoToken);
   const {
     loading: completeLoading,
     fn: submitMarkCompleted,
-    data: completeData,
   } = useFetch(markAppointmentCompleted);
 
   // Format date and time
@@ -106,7 +102,16 @@ export function AppointmentCard({
     ) {
       const formData = new FormData();
       formData.append("appointmentId", appointment.id);
-      await submitCancel(formData);
+      const result = await submitCancel(formData);
+      if (result?.success) {
+        toast.success("Appointment cancelled successfully");
+        setOpen(false);
+        if (refetchAppointments) {
+          refetchAppointments();
+        } else {
+          router.refresh();
+        }
+      }
     }
   };
 
@@ -132,7 +137,16 @@ export function AppointmentCard({
     ) {
       const formData = new FormData();
       formData.append("appointmentId", appointment.id);
-      await submitMarkCompleted(formData);
+      const result = await submitMarkCompleted(formData);
+      if (result?.success) {
+        toast.success("Appointment marked as completed");
+        setOpen(false);
+        if (refetchAppointments) {
+          refetchAppointments();
+        } else {
+          router.refresh();
+        }
+      }
     }
   };
 
@@ -143,7 +157,16 @@ export function AppointmentCard({
     const formData = new FormData();
     formData.append("appointmentId", appointment.id);
     formData.append("notes", notes);
-    await submitNotes(formData);
+    const result = await submitNotes(formData);
+    if (result?.success) {
+      toast.success("Notes saved successfully");
+      setAction(null);
+      if (refetchAppointments) {
+        refetchAppointments();
+      } else {
+        router.refresh();
+      }
+    }
   };
 
   // Handle join video call
@@ -154,56 +177,16 @@ export function AppointmentCard({
 
     const formData = new FormData();
     formData.append("appointmentId", appointment.id);
-    await submitTokenRequest(formData);
-  };
-
-  // Handle successful operations
-  useEffect(() => {
-    if (cancelData?.success) {
-      toast.success("Appointment cancelled successfully");
-      setOpen(false);
-      if (refetchAppointments) {
-        refetchAppointments();
-      } else {
-        router.refresh();
-      }
-    }
-  }, [cancelData, refetchAppointments, router]);
-
-  useEffect(() => {
-    if (completeData?.success) {
-      toast.success("Appointment marked as completed");
-      setOpen(false);
-      if (refetchAppointments) {
-        refetchAppointments();
-      } else {
-        router.refresh();
-      }
-    }
-  }, [completeData, refetchAppointments, router]);
-
-  useEffect(() => {
-    if (notesData?.success) {
-      toast.success("Notes saved successfully");
-      setAction(null);
-      if (refetchAppointments) {
-        refetchAppointments();
-      } else {
-        router.refresh();
-      }
-    }
-  }, [notesData, refetchAppointments, router]);
-
-  useEffect(() => {
-    if (tokenData?.success) {
+    const result = await submitTokenRequest(formData);
+    if (result?.success) {
       // Redirect to video call page with token and session ID
       router.push(
-        `/video-call?sessionId=${tokenData.videoSessionId}&token=${tokenData.token}&appointmentId=${appointment.id}`
+        `/video-call?sessionId=${result.videoSessionId}&token=${result.token}&appointmentId=${appointment.id}`
       );
-    } else if (tokenData?.error) {
+    } else if (result?.error) {
       setAction(null);
     }
-  }, [tokenData, appointment.id, router]);
+  };
 
   // Determine if appointment is active (within 30 minutes of start time)
   const isAppointmentActive = () => {
@@ -228,7 +211,7 @@ export function AppointmentCard({
 
   return (
     <>
-      <Card className="border-emerald-900/20 hover:border-emerald-700/30 transition-all">
+      <Card className="border-orange-900/20 hover:border-orange-700/30 transition-all">
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row justify-between gap-4">
             <div className="flex items-start gap-3">
@@ -236,7 +219,7 @@ export function AppointmentCard({
                 {otherPartyIcon}
               </div>
               <div>
-                <h3 className="font-medium text-white">
+                <h3 className="font-medium text-foreground">
                   {userRole === "CHEF"
                     ? otherParty.name
                     : `Chef ${otherParty.name}`}
@@ -269,7 +252,7 @@ export function AppointmentCard({
                 variant="outline"
                 className={
                   appointment.status === "COMPLETED"
-                    ? "bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                    ? "bg-orange-900/20 border-orange-900/30 text-orange-400"
                     : appointment.status === "CANCELLED"
                     ? "bg-red-900/20 border-red-900/30 text-red-400"
                     : "bg-amber-900/20 border-amber-900/30 text-amber-400"
@@ -283,7 +266,7 @@ export function AppointmentCard({
                     size="sm"
                     onClick={handleMarkCompleted}
                     disabled={completeLoading}
-                    className="bg-emerald-600 hover:bg-emerald-700"
+                    className="bg-orange-600 hover:bg-orange-700"
                   >
                     {completeLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -298,7 +281,7 @@ export function AppointmentCard({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-emerald-900/30"
+                  className="border-orange-900/30"
                   onClick={() => setOpen(true)}
                 >
                   View Details
@@ -313,7 +296,7 @@ export function AppointmentCard({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-white">
+            <DialogTitle className="text-xl font-bold text-foreground">
               Appointment Details
             </DialogTitle>
             <DialogDescription>
@@ -330,11 +313,11 @@ export function AppointmentCard({
                 {otherPartyLabel}
               </h4>
               <div className="flex items-center">
-                <div className="h-5 w-5 text-emerald-400 mr-2">
+                <div className="h-5 w-5 text-orange-400 mr-2">
                   {otherPartyIcon}
                 </div>
                 <div>
-                  <p className="text-white font-medium">
+                  <p className="text-foreground font-medium">
                   {userRole === "CHEF"
                       ? otherParty.name
                       : `Chef ${otherParty.name}`}
@@ -360,14 +343,14 @@ export function AppointmentCard({
               </h4>
               <div className="flex flex-col gap-1">
                 <div className="flex items-center">
-                  <Calendar className="h-5 w-5 text-emerald-400 mr-2" />
-                  <p className="text-white">
+                  <Calendar className="h-5 w-5 text-orange-400 mr-2" />
+                  <p className="text-foreground">
                     {formatDateTime(appointment.startTime)}
                   </p>
                 </div>
                 <div className="flex items-center">
-                  <Clock className="h-5 w-5 text-emerald-400 mr-2" />
-                  <p className="text-white">
+                  <Clock className="h-5 w-5 text-orange-400 mr-2" />
+                  <p className="text-foreground">
                     {formatTime(appointment.startTime)} -{" "}
                     {formatTime(appointment.endTime)}
                   </p>
@@ -384,7 +367,7 @@ export function AppointmentCard({
                 variant="outline"
                 className={
                   appointment.status === "COMPLETED"
-                    ? "bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                    ? "bg-orange-900/20 border-orange-900/30 text-orange-400"
                     : appointment.status === "CANCELLED"
                     ? "bg-red-900/20 border-red-900/30 text-red-400"
                     : "bg-amber-900/20 border-amber-900/30 text-amber-400"
@@ -402,8 +385,8 @@ export function AppointmentCard({
                     ? "User Description"
                     : "Your Description"}
                 </h4>
-                <div className="p-3 rounded-md bg-muted/20 border border-emerald-900/20">
-                  <p className="text-white whitespace-pre-line">
+                <div className="p-3 rounded-md bg-muted/20 border border-orange-900/20">
+                  <p className="text-foreground whitespace-pre-line">
                     {appointment.patientDescription}
                   </p>
                 </div>
@@ -417,7 +400,7 @@ export function AppointmentCard({
                   Video Consultation
                 </h4>
                 <Button
-                  className="w-full bg-emerald-600 hover:bg-emerald-700"
+                  className="w-full bg-orange-600 hover:bg-orange-700"
                   disabled={
                     !isAppointmentActive() || action === "video" || tokenLoading
                   }
@@ -453,7 +436,7 @@ export function AppointmentCard({
                       variant="ghost"
                       size="sm"
                       onClick={() => setAction("notes")}
-                      className="h-7 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-900/20"
+                      className="h-7 text-orange-400 hover:text-orange-300 hover:bg-orange-900/20"
                     >
                       <Edit className="h-3.5 w-3.5 mr-1" />
                       {appointment.notes ? "Edit" : "Add"}
@@ -467,7 +450,7 @@ export function AppointmentCard({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Enter your clinical notes here..."
-                    className="bg-background border-emerald-900/20 min-h-[100px]"
+                    className="bg-background border-orange-900/20 min-h-[100px]"
                   />
                   <div className="flex justify-end space-x-2">
                     <Button
@@ -479,7 +462,7 @@ export function AppointmentCard({
                         setNotes(appointment.notes || "");
                       }}
                       disabled={notesLoading}
-                      className="border-emerald-900/30"
+                      className="border-orange-900/30"
                     >
                       Cancel
                     </Button>
@@ -487,7 +470,7 @@ export function AppointmentCard({
                       size="sm"
                       onClick={handleSaveNotes}
                       disabled={notesLoading}
-                      className="bg-emerald-600 hover:bg-emerald-700"
+                      className="bg-orange-600 hover:bg-orange-700"
                     >
                       {notesLoading ? (
                         <>
@@ -501,9 +484,9 @@ export function AppointmentCard({
                   </div>
                 </div>
               ) : (
-                <div className="p-3 rounded-md bg-muted/20 border border-emerald-900/20 min-h-[80px]">
+                <div className="p-3 rounded-md bg-muted/20 border border-orange-900/20 min-h-[80px]">
                   {appointment.notes ? (
-                    <p className="text-white whitespace-pre-line">
+                    <p className="text-foreground whitespace-pre-line">
                       {appointment.notes}
                     </p>
                   ) : (
@@ -523,7 +506,7 @@ export function AppointmentCard({
                 <Button
                   onClick={handleMarkCompleted}
                   disabled={completeLoading}
-                  className="bg-emerald-600 hover:bg-emerald-700"
+                  className="bg-orange-600 hover:bg-orange-700"
                 >
                   {completeLoading ? (
                     <>
@@ -564,7 +547,7 @@ export function AppointmentCard({
 
             <Button
               onClick={() => setOpen(false)}
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="bg-orange-600 hover:bg-orange-700"
             >
               Close
             </Button>

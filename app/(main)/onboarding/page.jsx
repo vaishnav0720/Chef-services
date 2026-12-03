@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Card,
@@ -25,15 +25,15 @@ import {
 import { setUserRole } from "@/actions/onboarding";
 import { doctorFormSchema } from "@/lib/schema";
 import { INDIAN_STATES } from "@/lib/india";
+import { SPECIALTIES } from "@/lib/data";
 import useFetch from "@/hooks/use-fetch";
-import { useEffect } from "react";
 
 export default function OnboardingPage() {
   const [step, setStep] = useState("choose-role");
   const router = useRouter();
 
   // Custom hook for user role server action
-  const { loading, data, fn: submitUserRole } = useFetch(setUserRole);
+  const { loading, fn: submitUserRole } = useFetch(setUserRole);
 
   // React Hook Form setup with Zod validation
   const {
@@ -41,7 +41,7 @@ export default function OnboardingPage() {
     handleSubmit,
     formState: { errors },
     setValue,
-    watch,
+    control,
   } = useForm({
     resolver: zodResolver(doctorFormSchema),
     defaultValues: {
@@ -55,8 +55,8 @@ export default function OnboardingPage() {
   });
 
   // Watch specialty value for controlled select component
-  const specialtyValue = watch("specialty");
-  const stateValue = watch("state");
+  const specialtyValue = useWatch({ control, name: "specialty" });
+  const stateValue = useWatch({ control, name: "state" });
 
   // Handle user role selection
   const handleUserSelection = async () => {
@@ -65,14 +65,11 @@ export default function OnboardingPage() {
     const formData = new FormData();
     formData.append("role", "USER");
 
-    await submitUserRole(formData);
-  };
-
-  useEffect(() => {
-    if (data && data?.success) {
-      router.push(data.redirect);
+    const result = await submitUserRole(formData);
+    if (result?.success) {
+      router.push(result.redirect);
     }
-  }, [data]);
+  };
 
   // Added missing onDoctorSubmit function
   const onDoctorSubmit = async (data) => {
@@ -87,7 +84,10 @@ export default function OnboardingPage() {
     // Removed credentialUrl
     formData.append("description", data.description);
 
-    await submitUserRole(formData);
+    const result = await submitUserRole(formData);
+    if (result?.success) {
+      router.push(result.redirect);
+    }
   };
 
   // Role selection screen
@@ -95,21 +95,21 @@ export default function OnboardingPage() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card
-          className="border-emerald-900/20 hover:border-emerald-700/40 cursor-pointer transition-all"
+          className="border-orange-900/20 hover:border-orange-700/40 cursor-pointer transition-all"
           onClick={() => !loading && handleUserSelection()}
         >
           <CardContent className="pt-6 pb-6 flex flex-col items-center text-center">
-            <div className="p-4 bg-emerald-900/20 rounded-full mb-4">
-              <User className="h-8 w-8 text-emerald-400" />
+            <div className="p-4 bg-orange-900/20 rounded-full mb-4">
+              <User className="h-8 w-8 text-orange-400" />
             </div>
-            <CardTitle className="text-xl font-semibold text-white mb-2">
+            <CardTitle className="text-xl font-semibold text-foreground mb-2">
               Join as a User
             </CardTitle>
             <CardDescription className="mb-4">
               Book chef services, consult with chefs, and manage your bookings
             </CardDescription>
             <Button
-              className="w-full mt-2 bg-emerald-600 hover:bg-emerald-700"
+              className="w-full mt-2 bg-orange-600 hover:bg-orange-700"
               disabled={loading}
             >
               {loading ? (
@@ -125,21 +125,21 @@ export default function OnboardingPage() {
         </Card>
 
         <Card
-          className="border-emerald-900/20 hover:border-emerald-700/40 cursor-pointer transition-all"
-          onClick={() => !loading && setStep("doctor-form")}
+          className="border-orange-900/20 hover:border-orange-700/40 cursor-pointer transition-all"
+          onClick={() => !loading && setStep("chef-form")}
         >
           <CardContent className="pt-6 pb-6 flex flex-col items-center text-center">
-            <div className="p-4 bg-emerald-900/20 rounded-full mb-4">
-              <ChefHat className="h-8 w-8 text-emerald-400" />
+            <div className="p-4 bg-orange-900/20 rounded-full mb-4">
+              <ChefHat className="h-8 w-8 text-orange-400" />
             </div>
-            <CardTitle className="text-xl font-semibold text-white mb-2">
+            <CardTitle className="text-xl font-semibold text-foreground mb-2">
               Join as a Chef
             </CardTitle>
             <CardDescription className="mb-4">
               Create your professional profile, set your availability, and offer services
             </CardDescription>
             <Button
-              className="w-full mt-2 bg-emerald-600 hover:bg-emerald-700"
+              className="w-full mt-2 bg-orange-600 hover:bg-orange-700"
               disabled={loading}
             >
               Continue as Chef
@@ -150,12 +150,12 @@ export default function OnboardingPage() {
     );
   }
 
-  if (step === "Chef-form") {
+  if (step === "chef-form") {
     return (
-      <Card className="border-emerald-900/20">
+      <Card className="border-orange-900/20">
         <CardContent className="pt-6">
           <div className="mb-6">
-            <CardTitle className="text-2xl font-bold text-white mb-2">
+            <CardTitle className="text-2xl font-bold text-foreground mb-2">
               Complete Your Chef Profile
             </CardTitle>
             <CardDescription>
@@ -175,17 +175,8 @@ export default function OnboardingPage() {
                 </SelectTrigger>
                 <SelectContent>
                   {SPECIALTIES.map((spec) => (
-                    <SelectItem
-                      key={spec.name}
-                      value={spec.name}
-                      className="flex items-center gap-2"
-                    >
-                      <img
-                        src={spec.iconSrc}
-                        alt={spec.name}
-                        className="h-5 w-5 mr-2"
-                      />
-                      {spec.name}
+                    <SelectItem key={spec} value={spec}>
+                      {spec}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -271,14 +262,14 @@ export default function OnboardingPage() {
                 type="button"
                 variant="outline"
                 onClick={() => setStep("choose-role")}
-                className="border-emerald-900/30"
+                className="border-orange-900/30"
                 disabled={loading}
               >
                 Back
               </Button>
               <Button
                 type="submit"
-                className="bg-emerald-600 hover:bg-emerald-700"
+                className="bg-orange-600 hover:bg-orange-700"
                 disabled={loading}
               >
                 {loading ? (

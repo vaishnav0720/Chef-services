@@ -24,7 +24,7 @@ export default async function VerificationPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-2xl mx-auto">
-        <Card className="border-emerald-900/20">
+        <Card className="border-orange-900/20">
           <CardHeader className="text-center">
             <div
               className={`mx-auto p-4 ${
@@ -37,7 +37,7 @@ export default async function VerificationPage() {
                 <ClipboardCheck className="h-8 w-8 text-amber-400" />
               )}
             </div>
-            <CardTitle className="text-2xl font-bold text-white">
+            <CardTitle className="text-2xl font-bold text-foreground">
               {isRejected ? "Verification Declined" : "Verification in Progress"}
             </CardTitle>
             <CardDescription className="text-lg">
@@ -85,19 +85,19 @@ export default async function VerificationPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               {isRejected ? (
                 <>
-                  <Button asChild variant="outline" className="border-emerald-900/30">
+                  <Button asChild variant="outline" className="border-orange-900/30">
                     <Link href="/">Return to Home</Link>
                   </Button>
-                  <Button asChild className="bg-emerald-600 hover:bg-emerald-700">
+                  <Button asChild className="bg-orange-600 hover:bg-orange-700">
                     <Link href="/chef/update-profile">Update Profile</Link>
                   </Button>
                 </>
               ) : (
                 <>
-                  <Button asChild variant="outline" className="border-emerald-900/30">
+                  <Button asChild variant="outline" className="border-orange-900/30">
                     <Link href="/">Return to Home</Link>
                   </Button>
-                  <Button asChild className="bg-emerald-600 hover:bg-emerald-700">
+                  <Button asChild className="bg-orange-600 hover:bg-orange-700">
                     <Link href="/contact-support">Contact Support</Link>
                   </Button>
                 </>
