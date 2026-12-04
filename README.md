@@ -3,7 +3,8 @@
 > Where every craving meets a master chef — discover trusted chefs, book a private video consultation, and turn everyday cooking into an unforgettable experience.
 
 ## Live Demo
-
+Run development server: `npm run dev`
+- [Visit Chef-Services](https://chefservice.vercel.app/)
 https://chefservice.vercel.app/
 
 ## Description
