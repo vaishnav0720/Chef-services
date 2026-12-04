@@ -2,6 +2,10 @@
 
 > Where every craving meets a master chef — discover trusted chefs, book a private video consultation, and turn everyday cooking into an unforgettable experience.
 
+## Live Demo
+
+https://chefservice.vercel.app/
+
 ## Description
 
 Chef Booking Platform is a role-based web application that connects customers with verified chefs. Customers discover chefs by Indian state, view chef profiles, and book one-on-one video consultations using credits. Chefs manage their profile, availability, appointments, session notes, and earnings. Administrators review chef verification requests and process payout requests.
