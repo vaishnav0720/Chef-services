@@ -5,7 +5,6 @@
 ## Live Demo
 Run development server: `npm run dev`
 - [Visit Chef-Services](https://chefservice.vercel.app/)
-https://chefservice.vercel.app/
 
 ## Description
 
